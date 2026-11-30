@@ -17,27 +17,35 @@ jobs:
           distribution: temurin
           java-version: "17"
       - uses: gradle/actions/setup-gradle@v4
-      - name: Release signing key (GitHub Secrets)
+      - name: Release signing key
         env:
           KS_B64: ${{ secrets.LT_KEYSTORE_B64 }}
           KS_PW: ${{ secrets.LT_KEYSTORE_PASSWORD }}
+          PASSPHRASE: ${{ secrets.LT_SIGNING_PASSPHRASE }}
         run: |
-          # 붙여넣을 때 함께 들어간 이름 줄·공백·줄바꿈을 정리한다
+          use_key() {  # $1 = keystore 파일, $2 = 비밀번호
+            echo "::add-mask::$2"
+            echo "LT_KEYSTORE_FILE=$1" >> "$GITHUB_ENV"
+            echo "LT_KEYSTORE_PASSWORD=$2" >> "$GITHUB_ENV"
+          }
+          KS="$RUNNER_TEMP/release.jks"
+          # 방법 1: 키 파일 시크릿 (LT_KEYSTORE_B64 + LT_KEYSTORE_PASSWORD)
           B64=$(printf '%s' "$KS_B64" | sed 's/LT_KEYSTORE_B64//g' | tr -d ' \r\n\t')
           PW=$(printf '%s\n' "$KS_PW" | sed 's/LT_KEYSTORE_PASSWORD//g' | tr -d ' \r\t' | grep -v '^$' | tail -n1)
-          if [ -n "$B64" ] && [ -n "$PW" ] && printf '%s' "$B64" | base64 -d > "$RUNNER_TEMP/release.jks" 2>/dev/null \
-             && keytool -list -keystore "$RUNNER_TEMP/release.jks" -storepass "$PW" >/dev/null 2>&1; then
-            echo "::add-mask::$PW"
-            echo "LT_KEYSTORE_FILE=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
-            echo "LT_KEYSTORE_PASSWORD=$PW" >> "$GITHUB_ENV"
-            echo "고정 서명 키 사용 ✅"
-          else
-            rm -f "$RUNNER_TEMP/release.jks"
-            echo "진단: B64 길이=${#B64} (정상 약 5736), PW 길이=${#PW} (정상 24)"
-            printf '%s' "$B64" | base64 -d > /tmp/k.jks 2>/dev/null && echo "진단: B64 해독 성공 ($(stat -c%s /tmp/k.jks) bytes, 정상 4302)" || echo "진단: B64 해독 실패"
-            [ -s /tmp/k.jks ] && { keytool -list -keystore /tmp/k.jks -storepass "$PW" >/dev/null 2>&1 && echo "진단: 비밀번호 일치" || echo "진단: 비밀번호 불일치"; }
-            echo "::warning::고정 서명 키를 읽지 못해 임시 키로 서명합니다. LT_KEYSTORE_B64 / LT_KEYSTORE_PASSWORD 시크릿 값을 확인하세요."
+          if [ -n "$B64" ] && printf '%s' "$B64" | base64 -d > "$KS" 2>/dev/null \
+             && keytool -list -keystore "$KS" -storepass "$PW" >/dev/null 2>&1; then
+            use_key "$KS" "$PW"; echo "서명: 키 파일 시크릿 사용 ✅"; exit 0
           fi
+          # 방법 2: 암호문 시크릿 (LT_SIGNING_PASSPHRASE) → 항상 같은 키를 만들어 냄
+          PP=$(printf '%s' "$PASSPHRASE" | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')
+          if [ ${#PP} -ge 8 ]; then
+            pip install -q cryptography
+            OUT=$(SEED="$PP" python3 .github/scripts/derive_keystore.py "$KS")
+            use_key "$KS" "$(echo "$OUT" | sed -n 1p)"
+            echo "서명: 암호문에서 만든 고정 키 사용 ✅ (인증서 지문 $(echo "$OUT" | sed -n 2p | cut -c1-16)…)"; exit 0
+          fi
+          rm -f "$KS"
+          echo "::warning::고정 서명 키가 없어 임시 키로 서명합니다 (업데이트 설치 불가). LT_SIGNING_PASSPHRASE 시크릿을 추가하세요."
       - name: Unit tests + APK
         run: |
           chmod +x ./gradlew
@@ -52,6 +60,10 @@ jobs:
               r=ET.parse(x).getroot(); t+=int(r.get('tests')); f+=int(r.get('failures'))+int(r.get('errors'))
           print(f"UNIT TESTS: {t} run, {f} failed")
           PY
+      - name: APK signing fingerprint (빌드마다 같아야 업데이트 설치 가능)
+        run: |
+          BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
+          $BT/apksigner verify --print-certs app/build/outputs/apk/release/app-release.apk | grep -E "SHA-256" | head -1
       - name: Rename APK
         run: |
           mkdir -p out
