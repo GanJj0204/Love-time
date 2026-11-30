@@ -9,15 +9,18 @@
 
 | 단계 | 상태 | 검증 수준 |
 |---|---|---|
-| PHASE 1 프로젝트 구성 | 코드 완료 | ⚠️ Gradle 빌드 **미실행** (작업 환경에서 Google Maven 차단 → GitHub Actions로 빌드 예정) |
-| PHASE 2 기념일 DB · 시간 계산 | 코드 완료 | ✅ `TimeCalculator` 단위 테스트 14개 통과 · DB는 실기기 미검증 |
-| PHASE 3 기본 위젯 | 코드 완료 | ⚠️ 실기기 미검증 |
-| PHASE 4 LockStar 연동 | 검증 도구 포함 | ❌ 갤럭시 실기기 테스트 필요 |
-| PHASE 5 디자인 갤러리 | 코드 완료 (테마 22종 + 엔진 비교용 1종) | ✅ 디자인 모델·테마 유효성 테스트 9개 통과 · 화면은 실기기 미검증 |
-| PHASE 6 자유 편집기 | 코드 완료 | ⚠️ 실기기 미검증 |
+| PHASE 1 프로젝트 구성 | 완료 | ✅ GitHub Actions에서 debug·release APK 빌드 성공 |
+| PHASE 2 기념일 DB · 시간 계산 | 완료 | ✅ 단위 테스트 14개 + 에뮬레이터에서 실제 SQLite 저장 확인 |
+| PHASE 3 기본 위젯 | 완료 | ✅ 에뮬레이터(Android 14)에서 모든 디자인 × 기본/미니 × 과거/미래 날짜 × 이미지/텍스트 방식으로 위젯 화면 펼치기 성공 · ⚠️ 실제 홈 화면 배치는 갤럭시 실기기 미검증 |
+| PHASE 4 LockStar 연동 | 검증 도구 포함 | ❌ 갤럭시 실기기 테스트 필요 (에뮬레이터에는 LockStar가 없음) |
+| PHASE 5 디자인 갤러리 | 완료 (22종 + 테스트 1종) | ✅ 단위 테스트 9개 + 에뮬레이터에서 모든 테마 렌더링 확인 |
+| PHASE 6 자유 편집기 | 완료 | ✅ 에뮬레이터에서 갤러리 → 상세 → 복제 편집 → 편집 탭 5개 → 저장 흐름 통과 |
 | PHASE 7~8 | 미착수 | — |
 
-단위 테스트 합계 **23/23 통과** (JVM에서 실제 실행). Android 화면·위젯 코드는 아직 한 번도 컴파일되지 않았습니다.
+**자동 검증 (push마다 GitHub Actions)**
+- 단위 테스트 23개 (JVM)
+- 에뮬레이터 실기 테스트 6개 (Android 14): 테마 DB 저장, JSON 왕복, 테마 렌더링, 위젯 펼치기, 기념일 없음 상태, 전체 화면 순회
+- 빌드할 때마다 APK를 **Releases**에 자동 게시 → 폰에서 바로 받아 설치
 
 ## 빌드 방법
 
@@ -30,8 +33,8 @@
 
 Studio가 AGP·Kotlin 업그레이드를 제안하면 받아도 됩니다. Android 17 SDK(API 37)가 설치돼 있으면 `app/build.gradle.kts`의 `compileSdk`/`targetSdk`를 37로 올리세요.
 
-### B. GitHub Actions (PC에 Android Studio가 없을 때)
-`.github/workflows/build-apk.yml`이 포함돼 있습니다. 저장소에 push하면 단위 테스트를 돌리고 APK를 **Artifacts → love-timer-apk**로 올려 줍니다.
+### B. GitHub Actions (설정 완료)
+push하면 단위 테스트 → APK 빌드 → 에뮬레이터 테스트를 실행하고, APK를 **Releases**(`build-N`)에 올립니다.
 
 ### 설치
 APK를 폰으로 옮기고 → '출처를 알 수 없는 앱 설치' 허용 → 설치. 또는 `adb install -r app-release.apk`.
