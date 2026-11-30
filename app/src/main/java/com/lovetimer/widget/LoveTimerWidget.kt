@@ -197,9 +197,9 @@ object LoveTimerWidget {
     }
 
     fun hostName(category: Int): String = when (category) {
-        AppWidgetManager.WIDGET_CATEGORY_HOME_SCREEN -> "HOME_SCREEN"
-        AppWidgetManager.WIDGET_CATEGORY_KEYGUARD -> "KEYGUARD"
-        AppWidgetManager.WIDGET_CATEGORY_SEARCHBOX -> "SEARCHBOX"
+        android.appwidget.AppWidgetProviderInfo.WIDGET_CATEGORY_HOME_SCREEN -> "HOME_SCREEN"
+        android.appwidget.AppWidgetProviderInfo.WIDGET_CATEGORY_KEYGUARD -> "KEYGUARD"
+        android.appwidget.AppWidgetProviderInfo.WIDGET_CATEGORY_SEARCHBOX -> "SEARCHBOX"
         -1 -> "미확인"
         else -> "기타($category)"
     }
