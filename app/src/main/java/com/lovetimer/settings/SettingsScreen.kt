@@ -31,7 +31,7 @@ import androidx.compose.material3.Button
 import androidx.compose.runtime.mutableStateOf
 
 @Composable
-fun SettingsScreen(onOpenTest: () -> Unit) {
+fun SettingsScreen(onOpenTest: () -> Unit, onOpenLockWallpaper: () -> Unit) {
     val context = LocalContext.current
     var reload by remember { mutableIntStateOf(0) }
     LifecycleResumeEffect(Unit) { reload++; onPauseOrDispose { } }
@@ -55,10 +55,7 @@ fun SettingsScreen(onOpenTest: () -> Unit) {
             OutlinedButton(onClick = {
                 context.startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
             }, Modifier.fillMaxWidth()) { Text("배터리 최적화 설정 열기") }
-            Text(
-                "삼성: 설정 → 배터리 → 백그라운드 사용 한도 → '절전 예외 앱'에 LOVE TIMER를 추가하면 더 안정적입니다.",
-                fontSize = 12.sp,
-            )
+            Text(DeviceInfo.batteryGuide(), fontSize = 12.sp)
         }
         OutlinedButton(onClick = { WidgetUpdater.updateAll(context) }, Modifier.fillMaxWidth().padding(top = 8.dp)) {
             Text("모든 위젯 지금 새로고침")
@@ -72,13 +69,15 @@ fun SettingsScreen(onOpenTest: () -> Unit) {
             WidgetUpdater.updateAll(context)
         }
         Text(
-            "기본은 편집기 미리보기와 똑같이 보이는 이미지 방식입니다. LockStar 등에서 위젯이 비어 보이거나 " +
+            "기본은 편집기 미리보기와 똑같이 보이는 이미지 방식입니다. 잠금화면·일부 런처에서 위젯이 비어 보이거나 " +
                 "'위젯을 불러올 수 없음'이 뜨면 켜 보세요. 글꼴·사진·장식은 단순화됩니다.",
             fontSize = 12.sp,
         )
 
         SectionTitle("잠금화면")
-        Button(onClick = onOpenTest, modifier = Modifier.fillMaxWidth()) { Text("LockStar 호환성 테스트") }
+        Button(onClick = onOpenTest, modifier = Modifier.fillMaxWidth()) { Text("잠금화면 호환성 테스트") }
+        OutlinedButton(onClick = onOpenLockWallpaper, modifier = Modifier.fillMaxWidth()) { Text("잠금화면 배경 모드") }
+        Text("잠금화면 위젯을 지원하지 않는 기기에서는 배경 모드로 잠금화면에 표시할 수 있습니다.", fontSize = 12.sp)
 
         SectionTitle("정보")
         val version = remember {

@@ -5,6 +5,8 @@
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <!-- 자정 정각 D+ 갱신용. 사용자가 거부해도 1분 창 알람으로 동작 -->
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+    <!-- 잠금화면 배경 모드(잠금화면 위젯이 없는 기기용) -->
+    <uses-permission android:name="android.permission.SET_WALLPAPER" />
 
     <!-- Android 11+ 패키지 가시성: Good Lock / LockStar 설치 여부 확인 -->
     <queries>
@@ -16,7 +18,7 @@
         android:allowBackup="true"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
-        android:roundIcon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/Theme.LoveTimer">
 

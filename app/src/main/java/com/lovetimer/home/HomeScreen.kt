@@ -83,7 +83,7 @@ fun HomeScreen(onOpenTest: () -> Unit, onOpenGallery: () -> Unit) {
             Text("홈 화면에 미니 위젯 추가")
         }
         Button(onClick = onOpenGallery, modifier = Modifier.fillMaxWidth()) { Text("디자인 갤러리 둘러보기") }
-        OutlinedButton(onClick = onOpenTest, modifier = Modifier.fillMaxWidth()) { Text("LockStar 잠금화면 호환성 테스트") }
+        OutlinedButton(onClick = onOpenTest, modifier = Modifier.fillMaxWidth()) { Text("잠금화면 호환성 테스트") }
     }
 
     if (showEditor) {
@@ -99,7 +99,7 @@ fun pinWidget(context: Context, compact: Boolean) {
         context,
         if (compact) LoveTimerCompactProvider::class.java else LoveTimerWidgetProvider::class.java
     )
-    if (mgr.isRequestPinAppWidgetSupported) {
+    if (android.os.Build.VERSION.SDK_INT >= 26 && mgr.isRequestPinAppWidgetSupported) {
         mgr.requestPinAppWidget(cn, null, null)
     } else {
         Toast.makeText(context, "이 런처는 앱에서 위젯 추가를 지원하지 않습니다. 홈 화면을 길게 눌러 추가하세요.", Toast.LENGTH_LONG).show()

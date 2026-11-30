@@ -46,9 +46,20 @@ object WidgetUpdater {
         }
     }
 
+    /** 모든 위젯을 다시 그린다. 잠금화면 배경 모드는 무거우므로 백그라운드에서 갱신한다. */
     fun updateAll(context: Context) {
         val mgr = AppWidgetManager.getInstance(context)
         allIds(context).forEach { (id, compact) -> push(context, mgr, id, compact) }
+        val app = context.applicationContext
+        Thread { runCatching { com.lovetimer.design.LockWallpaper.refreshIfEnabled(app) } }.start()
+        scheduleNext(context)
+    }
+
+    /** 브로드캐스트 수신기용: 잠금화면 배경까지 이 스레드에서 끝낸다(goAsync 안에서 호출). */
+    fun updateAllBlocking(context: Context) {
+        val mgr = AppWidgetManager.getInstance(context)
+        allIds(context).forEach { (id, compact) -> push(context, mgr, id, compact) }
+        runCatching { com.lovetimer.design.LockWallpaper.refreshIfEnabled(context) }
         scheduleNext(context)
     }
 
@@ -62,13 +73,16 @@ object WidgetUpdater {
         val am = context.getSystemService(AlarmManager::class.java) ?: return
         val pi = refreshIntent(context)
         val ids = allIds(context)
-        if (ids.isEmpty()) { am.cancel(pi); return }
+        val wall = com.lovetimer.design.LockWallpaper.load(context)
+        if (ids.isEmpty() && !wall.enabled) { am.cancel(pi); return }
 
         val dao = AnniversaryDao(context)
         val now = Instant.now()
-        val anniversaries = ids.mapNotNull { (id, _) ->
+        val anniversaries = (ids.mapNotNull { (id, _) ->
             dao.instance(id)?.anniversaryId?.let { dao.anniversary(it) } ?: dao.primaryAnniversary()
-        }.distinctBy { it.id }
+        } + listOfNotNull(
+            if (wall.enabled) wall.anniversaryId?.let { dao.anniversary(it) } ?: dao.primaryAnniversary() else null
+        )).distinctBy { it.id }
 
         val next = anniversaries.minOfOrNull { TimeCalculator.nextRefresh(it.start, now, it.zone) }
             ?: now.plusSeconds(3600)
@@ -98,6 +112,10 @@ class SystemEventReceiver : BroadcastReceiver() {
         if (action != WidgetUpdater.ACTION_REFRESH) {
             WidgetEventLog.add(context, "system: ${action.substringAfterLast('.')}")
         }
-        WidgetUpdater.updateAll(context)
+        val pending = goAsync()
+        val app = context.applicationContext
+        Thread {
+            try { WidgetUpdater.updateAllBlocking(app) } finally { pending.finish() }
+        }.start()
     }
 }

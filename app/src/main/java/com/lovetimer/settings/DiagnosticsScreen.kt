@@ -38,7 +38,7 @@ import com.lovetimer.widget.WidgetUpdater
  * LockStar에서 위젯을 추가하고 이 화면으로 돌아오면 새 인스턴스와 이벤트 로그가 보인다.
  */
 @Composable
-fun DiagnosticsScreen() {
+fun DiagnosticsScreen(onOpenLockWallpaper: () -> Unit) {
     val context = LocalContext.current
     var reload by remember { mutableIntStateOf(0) }
     LifecycleResumeEffect(Unit) { reload++; onPauseOrDispose { } }
@@ -48,7 +48,7 @@ fun DiagnosticsScreen() {
     val dao = remember { AnniversaryDao(context) }
 
     Column(Modifier.verticalScroll(rememberScrollState()).padding(20.dp)) {
-        Text("LockStar 호환성 테스트", style = MaterialTheme.typography.headlineSmall)
+        Text("잠금화면 호환성 테스트", style = MaterialTheme.typography.headlineSmall)
 
         SectionTitle("1. 기기 환경")
         Card(Modifier.fillMaxWidth()) {
@@ -59,27 +59,22 @@ fun DiagnosticsScreen() {
             }
         }
 
-        SectionTitle("2. 테스트 순서")
+        SectionTitle("2. 이 기기에서 잠금화면에 띄우는 방법")
+        val guide = remember { DeviceInfo.lockScreenGuide(context) }
+        guide.forEachIndexed { i, line -> Text("${i + 1}. $line", fontSize = 13.sp) }
         Text(
-            """
-            ① '기념일' 탭에서 기념일을 1개 이상 등록
-            ② 홈 화면 위젯 확인: 아래 버튼 또는 홈 화면 길게 누르기 → 위젯 → LOVE TIMER
-            ③ Good Lock → LockStar → 잠금화면 편집 → 위젯 추가 → 목록에서 'LOVE TIMER' 검색
-               (기본·미니 두 종류가 각각 보이는지 확인)
-            ④ 추가 후 이 화면으로 돌아와 아래 '배치된 위젯'에 새 #ID가 생겼는지 확인
-            ⑤ 잠금화면에서 확인: 숫자 표시 / 초가 흐르는지 / 디자인 색·투명도 / 탭 동작
-            ⑥ AOD에서 확인: 표시 여부와 초 갱신 여부
-            ⑦ 재부팅 후 ⑤ 다시 확인 (Chronometer 테스트 디자인 포함)
-            ⑧ 잠금화면 위젯이 비어 보이면: 설정 → '호환 모드' 켜고 다시 확인
-            ⑨ '로그 복사'로 결과를 공유
-            """.trimIndent(),
-            fontSize = 13.sp,
+            "공통 확인: 기념일 등록 → 홈 화면 위젯 추가 → 잠금화면에 추가 → 이 화면에서 새 #ID 확인 → " +
+                "숫자·초·색·탭 동작 → AOD → 재부팅 후 재확인 → '로그 복사'",
+            fontSize = 12.sp, modifier = Modifier.padding(top = 6.dp),
         )
         Row {
             OutlinedButton(onClick = { pinWidget(context, false) }, Modifier.weight(1f).padding(end = 4.dp)) { Text("기본 위젯 핀") }
             OutlinedButton(onClick = { pinWidget(context, true) }, Modifier.weight(1f).padding(start = 4.dp)) { Text("미니 위젯 핀") }
         }
-        Button(onClick = { openLockStar(context) }, Modifier.fillMaxWidth()) { Text("LockStar / Good Lock 열기") }
+        if (DeviceInfo.isSamsung) {
+            Button(onClick = { openLockStar(context) }, Modifier.fillMaxWidth()) { Text("LockStar / Good Lock 열기") }
+        }
+        OutlinedButton(onClick = onOpenLockWallpaper, Modifier.fillMaxWidth()) { Text("잠금화면 배경 모드 열기") }
 
         SectionTitle("3. 배치된 위젯 (${ids.size}개)")
         if (ids.isEmpty()) Text("없음", fontSize = 13.sp)
@@ -92,8 +87,8 @@ fun DiagnosticsScreen() {
             )
         }
         Text(
-            "※ LockStar가 위젯을 HOME_SCREEN 카테고리로 등록할 수도 있습니다. " +
-                "LockStar에서 추가한 직후 새로 생긴 #ID를 '내 위젯'에서 '잠금화면'으로 메모해 두세요.",
+            "※ 잠금화면 앱(LockStar 등)이 위젯을 HOME_SCREEN으로 등록할 수도 있습니다. " +
+                "잠금화면에 추가한 직후 새로 생긴 #ID를 '내 위젯'에서 '잠금화면'으로 메모해 두세요.",
             fontSize = 11.sp,
         )
 
@@ -124,6 +119,7 @@ private fun copyReport(context: Context, info: List<Pair<String, String>>, log: 
     val text = buildString {
         appendLine("LOVE TIMER 호환성 리포트")
         appendLine("그리기 방식: ${LoveTimerWidget.renderMode(context)}")
+        appendLine("배터리 안내: ${DeviceInfo.batteryGuide()}")
         info.forEach { (k, v) -> appendLine("$k: $v") }
         appendLine("--- 로그 ---")
         log.forEach { appendLine(it) }

@@ -50,9 +50,15 @@ class AppSmokeTest {
 
         tab("설정")
         rule.onNodeWithText("호환 모드 (텍스트로 그리기)").assertIsDisplayed()
-        rule.onNodeWithText("LockStar 호환성 테스트").performScrollTo().performClick()
+        rule.onNodeWithText("잠금화면 배경 모드").performScrollTo().performClick()
+        rule.waitForIdle()
+        rule.onNodeWithText("바탕 사진").performScrollTo().assertIsDisplayed()
+
+        tab("설정")
+        rule.onNodeWithText("잠금화면 호환성 테스트").performScrollTo().performClick()
         rule.waitForIdle()
         rule.onNodeWithText("1. 기기 환경").assertIsDisplayed()
+        rule.onNodeWithText("2. 이 기기에서 잠금화면에 띄우는 방법").assertIsDisplayed()
 
         tab("갤러리")
         rule.onNodeWithText("디자인 갤러리").assertIsDisplayed()

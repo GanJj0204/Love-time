@@ -64,11 +64,22 @@ object LoveTimerWidget {
     // ───────────────────────── 렌더러 방식 ─────────────────────────
 
     private fun buildRendered(context: Context, appWidgetId: Int, compact: Boolean, r: Resolved): RemoteViews {
-        val (wDp, hDp) = sizeDp(context, appWidgetId, compact)
+        val sizes = sizesDp(context, appWidgetId, compact)
+        if (sizes.size == 1 || Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
+            val (w, h) = sizes.first()
+            return renderAt(context, appWidgetId, r, w, h, maxPixels = 380_000)
+        }
+        // Android 12+: 세로/가로, 접힘/펼침 크기마다 따로 그려 두면 시스템이 맞는 것을 고른다.
+        // 전송 용량 한도를 지키도록 크기 수만큼 픽셀 예산을 나눈다.
+        val budget = (760_000 / sizes.size).coerceAtMost(380_000)
+        return RemoteViews(sizes.associate { (w, h) -> SizeF(w, h) to renderAt(context, appWidgetId, r, w, h, budget) })
+    }
+
+    private fun renderAt(context: Context, appWidgetId: Int, r: Resolved, wDp: Float, hDp: Float, maxPixels: Int): RemoteViews {
         val spec = r.spec.let { if (r.anniversary == null) it.copy(showSeconds = false) else it }
         val content = contentFor(r.anniversary, spec)
         val density = context.resources.displayMetrics.density
-        val img = DesignRenderer.render(context, spec, content, wDp, hDp, density)
+        val img = DesignRenderer.render(context, spec, content, wDp, hDp, density, maxPixels)
 
         val rv = RemoteViews(context.packageName, R.layout.widget_render)
         rv.setImageViewBitmap(R.id.bg, img.background)
@@ -86,11 +97,17 @@ object LoveTimerWidget {
         return rv
     }
 
+    /** 세로 화면 기준 대표 크기 (미리보기·잠금화면 배경 등에서 사용) */
+    fun sizeDp(context: Context, appWidgetId: Int, compact: Boolean): Pair<Float, Float> =
+        sizesDp(context, appWidgetId, compact).first()
+
     /**
-     * 호스트가 알려준 실제 위젯 크기(dp). 세로 화면 기준 = (minWidth, maxHeight).
-     * 정보가 없으면 위젯 종류별 기본값.
+     * 호스트가 알려준 실제 위젯 크기 목록(dp).
+     *  - Android 12+: OPTION_APPWIDGET_SIZES (세로·가로·폴더블 상태별, 최대 4개)
+     *  - 그 이하: (minWidth × maxHeight) 세로, (maxWidth × minHeight) 가로
+     *  - 정보가 없으면 위젯 종류별 기본값
      */
-    fun sizeDp(context: Context, appWidgetId: Int, compact: Boolean): Pair<Float, Float> {
+    fun sizesDp(context: Context, appWidgetId: Int, compact: Boolean): List<Pair<Float, Float>> {
         val o: Bundle? = runCatching { AppWidgetManager.getInstance(context).getAppWidgetOptions(appWidgetId) }.getOrNull()
         if (o != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             val sizes: List<SizeF>? = if (Build.VERSION.SDK_INT >= 33) {
@@ -98,12 +115,16 @@ object LoveTimerWidget {
             } else {
                 @Suppress("DEPRECATION") o.getParcelableArrayList(AppWidgetManager.OPTION_APPWIDGET_SIZES)
             }
-            sizes?.firstOrNull()?.let { if (it.width > 0 && it.height > 0) return it.width to it.height }
+            val valid = sizes.orEmpty()
+                .filter { it.width > 0 && it.height > 0 }
+                .map { (Math.round(it.width)).toFloat() to (Math.round(it.height)).toFloat() }
+                .distinct().take(4)
+            if (valid.isNotEmpty()) return valid
         }
-        val w = o?.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH) ?: 0
-        val h = o?.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT) ?: 0
-        if (w > 0 && h > 0) return w.toFloat() to h.toFloat()
-        return if (compact) 150f to 64f else 300f to 140f
+        val minW = o?.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH) ?: 0
+        val maxH = o?.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT) ?: 0
+        if (minW > 0 && maxH > 0) return listOf(minW.toFloat() to maxH.toFloat())
+        return listOf(if (compact) 150f to 64f else 300f to 140f)
     }
 
     fun contentFor(a: AnniversaryEntity?, spec: DesignSpec): DesignText.Content =

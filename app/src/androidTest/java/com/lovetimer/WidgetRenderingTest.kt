@@ -104,6 +104,21 @@ class WidgetRenderingTest {
         LoveTimerWidget.setRenderMode(ctx, LoveTimerWidget.MODE_RENDER)
     }
 
+    @Test fun lockWallpaperComposesAndApplies() {
+        AnniversaryManager(ctx).save(
+            AnniversaryEntity(title = "배경", epochDay = LocalDate.now().minusDays(10).toEpochDay(), isPrimary = true)
+        )
+        val (sw, sh) = com.lovetimer.design.LockWallpaper.screenSize(ctx)
+        assertTrue(sw > 0 && sh >= sw)
+        for (d in DesignRepository(ctx).all().take(5)) {
+            val cfg = com.lovetimer.design.LockWallpaper.Config(designId = d.id, centerY = 0.3f)
+            val preview = com.lovetimer.design.LockWallpaper.compose(ctx, cfg, scale = 0.25f)
+            assertTrue(d.name, preview.width > 0 && preview.height > preview.width)
+        }
+        // 실제 잠금화면 배경 설정 (에뮬레이터에서는 항상 지원되어야 함)
+        assertTrue(com.lovetimer.design.LockWallpaper.apply(ctx, com.lovetimer.design.LockWallpaper.Config()))
+    }
+
     @Test fun noAnniversaryStillRenders() {
         val rv = LoveTimerWidget.build(ctx, 899_999, compact = false)
         instrumentation.runOnMainSync { rv.apply(ctx, FrameLayout(ctx)) }
