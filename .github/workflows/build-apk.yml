@@ -59,9 +59,15 @@ jobs:
         with:
           tag_name: build-${{ github.run_number }}
           name: LOVE TIMER build ${{ github.run_number }}
-          prerelease: true
+          prerelease: false
+          make_latest: true
           body: |
-            자동 빌드 (${{ github.sha }}). 폰에서 LoveTimer-release.apk 를 받아 설치하세요.
+            ## 📱 폰에서 설치하기
+            아래 **Assets** 에서 `LoveTimer-release.apk` 를 누르면 바로 다운로드됩니다.
+
+            항상 최신 버전 바로 받기: https://github.com/GanJj0204/Love-time/releases/latest/download/LoveTimer-release.apk
+
+            자동 빌드 (${{ github.sha }})
           files: out/*.apk
 
   emulator-test:
