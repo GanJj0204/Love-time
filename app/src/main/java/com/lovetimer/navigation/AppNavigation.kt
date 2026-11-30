@@ -60,7 +60,11 @@ fun AppNavigation() {
                         (t.route == "settings" && (current == "test" || current == "lockwall"))
                     NavigationBarItem(
                         selected = selected,
-                        onClick = { goTab(t.route) },
+                        onClick = {
+                            // 이미 그 탭의 하위 화면(상세·배경 모드 등)에 있으면 탭의 첫 화면으로 돌아간다
+                            if (selected && current != t.route) nav.popBackStack(t.route, inclusive = false)
+                            else goTab(t.route)
+                        },
                         icon = { Text(t.icon, fontSize = 18.sp) },
                         label = { Text(t.label) },
                     )
