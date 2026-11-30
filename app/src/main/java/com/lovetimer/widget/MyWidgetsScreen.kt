@@ -40,7 +40,7 @@ fun MyWidgetsScreen() {
 
     val live = remember(reload) { WidgetUpdater.allIds(context) }
     val anniversaries = remember(reload) { dao.anniversaries() }
-    val designs = remember(reload) { dao.designs() }
+    val designs = remember(reload) { com.lovetimer.design.DesignRepository(context).all() }
     var editing by remember { mutableStateOf<WidgetInstanceEntity?>(null) }
 
     Column(Modifier.verticalScroll(rememberScrollState()).padding(20.dp)) {

@@ -15,7 +15,18 @@ class DesignRepository(private val context: Context) {
 
     private val dao = AnniversaryDao(context)
 
-    fun all(): List<WidgetDesignEntity> = dao.designs()
+    /** 정렬: 즐겨찾기 → 내 디자인(최근 수정순) → 갤러리 테마(정의된 순서) */
+    fun all(): List<WidgetDesignEntity> {
+        val order = DesignPresets.all.withIndex().associate { it.value.key to it.index }
+        return dao.designs().sortedWith(
+            compareBy<WidgetDesignEntity>(
+                { !it.isFavorite },
+                { it.isPreset },
+                { if (it.isPreset) order[it.presetKey] ?: Int.MAX_VALUE else 0 },
+                { -it.updatedAt },
+            )
+        )
+    }
     fun get(id: Long): WidgetDesignEntity? = dao.design(id)
 
     fun default(): WidgetDesignEntity =

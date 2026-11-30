@@ -65,7 +65,7 @@ class WidgetConfigActivity : ComponentActivity() {
             LoveTimerTheme {
                 var reload by remember { mutableIntStateOf(0) }
                 val anniversaries = remember(reload) { manager.all() }
-                val designs = remember(reload) { dao.designs() }
+                val designs = remember(reload) { repo.all() }
                 val existing = remember { dao.instance(appWidgetId) }
                 var annivId by remember { mutableStateOf(existing?.anniversaryId) }
                 var designId by remember {
