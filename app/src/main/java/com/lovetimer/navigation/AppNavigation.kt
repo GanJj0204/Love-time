@@ -24,6 +24,7 @@ import com.lovetimer.design.WidgetEditorScreen
 import com.lovetimer.home.HomeScreen
 import com.lovetimer.settings.DiagnosticsScreen
 import com.lovetimer.settings.LockWallpaperScreen
+import com.lovetimer.lockscreen.LockOverlayScreen
 import com.lovetimer.settings.SettingsScreen
 import com.lovetimer.widget.MyWidgetsScreen
 
@@ -57,7 +58,7 @@ fun AppNavigation() {
                 tabs.forEach { t ->
                     val selected = current == t.route ||
                         (t.route == "gallery" && current?.startsWith("design") == true) ||
-                        (t.route == "settings" && (current == "test" || current == "lockwall"))
+                        (t.route == "settings" && (current == "test" || current == "lockwall" || current == "lockoverlay"))
                     NavigationBarItem(
                         selected = selected,
                         onClick = {
@@ -104,12 +105,19 @@ fun AppNavigation() {
                 }
             }
             composable("widgets") { MyWidgetsScreen() }
-            composable("test") { DiagnosticsScreen(onOpenLockWallpaper = { nav.navigate("lockwall") { launchSingleTop = true } }) }
+            composable("test") {
+                DiagnosticsScreen(
+                    onOpenLockWallpaper = { nav.navigate("lockwall") { launchSingleTop = true } },
+                    onOpenLockOverlay = { nav.navigate("lockoverlay") { launchSingleTop = true } },
+                )
+            }
             composable("lockwall") { LockWallpaperScreen(onBack = { nav.popBackStack() }) }
+            composable("lockoverlay") { LockOverlayScreen(onBack = { nav.popBackStack() }) }
             composable("settings") {
                 SettingsScreen(
                     onOpenTest = { nav.navigate("test") { launchSingleTop = true } },
                     onOpenLockWallpaper = { nav.navigate("lockwall") { launchSingleTop = true } },
+                    onOpenLockOverlay = { nav.navigate("lockoverlay") { launchSingleTop = true } },
                 )
             }
         }

@@ -12,6 +12,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         DesignRepository.seed(this)
+        com.lovetimer.lockscreen.LockOverlay.sync(this)
         enableEdgeToEdge()
         setContent { LoveTimerTheme { AppNavigation() } }
     }

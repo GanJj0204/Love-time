@@ -38,7 +38,7 @@ import com.lovetimer.widget.WidgetUpdater
  * LockStar에서 위젯을 추가하고 이 화면으로 돌아오면 새 인스턴스와 이벤트 로그가 보인다.
  */
 @Composable
-fun DiagnosticsScreen(onOpenLockWallpaper: () -> Unit) {
+fun DiagnosticsScreen(onOpenLockWallpaper: () -> Unit, onOpenLockOverlay: () -> Unit) {
     val context = LocalContext.current
     var reload by remember { mutableIntStateOf(0) }
     LifecycleResumeEffect(Unit) { reload++; onPauseOrDispose { } }
@@ -74,6 +74,7 @@ fun DiagnosticsScreen(onOpenLockWallpaper: () -> Unit) {
         if (DeviceInfo.isSamsung) {
             Button(onClick = { openLockStar(context) }, Modifier.fillMaxWidth()) { Text("LockStar / Good Lock 열기") }
         }
+        Button(onClick = onOpenLockOverlay, Modifier.fillMaxWidth()) { Text("잠금화면 위젯 모드 열기") }
         OutlinedButton(onClick = onOpenLockWallpaper, Modifier.fillMaxWidth()) { Text("잠금화면 배경 모드 열기") }
 
         SectionTitle("3. 배치된 위젯 (${ids.size}개)")

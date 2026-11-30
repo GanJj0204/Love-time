@@ -15,17 +15,31 @@ android {
         // Android 7.0+ (전 세계 기기의 약 99%). java.time은 디슈가링으로 7.x에서도 동작.
         minSdk = 24
         targetSdk = 36
-        versionCode = 3
-        versionName = "0.3.0"
+        versionCode = 4
+        versionName = "0.4.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    }
+
+    // 고정 서명 키: GitHub Secrets(LT_KEYSTORE_B64, LT_KEYSTORE_PASSWORD)가 있으면 그 키로 서명한다.
+    // 키가 매번 같아야 새 버전이 기존 앱 위에 "업데이트"로 설치된다(삭제 후 재설치 불필요).
+    val ksFile = System.getenv("LT_KEYSTORE_FILE")?.let { file(it) }?.takeIf { it.exists() }
+    val ksPass = System.getenv("LT_KEYSTORE_PASSWORD")
+    signingConfigs {
+        if (ksFile != null && !ksPass.isNullOrEmpty()) {
+            create("release") {
+                storeFile = ksFile
+                storePassword = ksPass
+                keyAlias = "lovetimer"
+                keyPassword = ksPass
+            }
+        }
     }
 
     buildTypes {
         release {
             isMinifyEnabled = false
-            // 테스트 배포용: 디버그 키로 서명해 바로 설치 가능한 release APK를 만든다.
-            // 정식 배포 전에는 자체 keystore로 교체할 것.
-            signingConfig = signingConfigs.getByName("debug")
+            // 고정 키가 없으면(로컬 빌드 등) 디버그 키로 서명 — 이 경우 기존 설치본과 서명이 달라 업데이트 설치가 안 될 수 있다.
+            signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
         }
     }
 
@@ -66,6 +80,7 @@ dependencies {
 
     androidTestImplementation("androidx.test.ext:junit:1.2.1")
     androidTestImplementation("androidx.test:runner:1.6.2")
+    androidTestImplementation("androidx.test:core-ktx:1.6.1")
     androidTestImplementation(composeBom)
     androidTestImplementation("androidx.compose.ui:ui-test-junit4")
     debugImplementation("androidx.compose.ui:ui-test-manifest")

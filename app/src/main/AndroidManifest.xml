@@ -7,6 +7,11 @@
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
     <!-- 잠금화면 배경 모드(잠금화면 위젯이 없는 기기용) -->
     <uses-permission android:name="android.permission.SET_WALLPAPER" />
+    <!-- 잠금화면 위젯 모드(시스템이 잠금화면 위젯을 허용하지 않는 기기용) -->
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <!-- Android 11+ 패키지 가시성: Good Lock / LockStar 설치 여부 확인 -->
     <queries>
@@ -41,6 +46,24 @@
                 <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
             </intent-filter>
         </activity>
+
+        <activity
+            android:name=".lockscreen.LockOverlayActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:launchMode="singleTask"
+            android:showWhenLocked="true"
+            android:taskAffinity="com.lovetimer.lockoverlay"
+            android:theme="@style/Theme.LoveTimer.LockOverlay" />
+
+        <service
+            android:name=".lockscreen.LockOverlayService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Shows the user's anniversary timer over the lock screen when the screen turns on (lock-screen widget substitute)" />
+        </service>
 
         <!-- 기본 위젯 4x2 -->
         <receiver

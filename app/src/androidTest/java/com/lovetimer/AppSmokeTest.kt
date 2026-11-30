@@ -55,6 +55,11 @@ class AppSmokeTest {
         rule.onNodeWithText("바탕 사진").performScrollTo().assertIsDisplayed()
 
         tab("설정")
+        rule.onNodeWithText("잠금화면 위젯 모드").performScrollTo().performClick()
+        rule.waitForIdle()
+        rule.onNodeWithText("1. 권한").performScrollTo().assertIsDisplayed()
+
+        tab("설정")
         rule.onNodeWithText("잠금화면 호환성 테스트").performScrollTo().performClick()
         rule.waitForIdle()
         rule.onNodeWithText("1. 기기 환경").assertIsDisplayed()

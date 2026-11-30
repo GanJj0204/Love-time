@@ -5,6 +5,12 @@
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>
     </style>
+    <!-- 잠금화면 위젯 모드: 배경화면이 비쳐 보이는 투명 창 -->
+    <style name="Theme.LoveTimer.LockOverlay" parent="Theme.LoveTimer">
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowShowWallpaper">true</item>
+        <item name="android:windowIsTranslucent">false</item>
+    </style>
     <color name="bg_dark">#FF0E0E14</color>
     <color name="icon_bg">#FF1A1420</color>
 </resources>

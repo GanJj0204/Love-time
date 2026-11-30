@@ -17,7 +17,20 @@ jobs:
           distribution: temurin
           java-version: "17"
       - uses: gradle/actions/setup-gradle@v4
+      - name: Release signing key (GitHub Secrets)
+        env:
+          KS_B64: ${{ secrets.LT_KEYSTORE_B64 }}
+        run: |
+          if [ -n "$KS_B64" ]; then
+            echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/release.jks"
+            echo "LT_KEYSTORE_FILE=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
+            echo "고정 서명 키 사용"
+          else
+            echo "::warning::LT_KEYSTORE_B64 시크릿이 없어 임시 키로 서명합니다 (업데이트 설치 불가)"
+          fi
       - name: Unit tests + APK
+        env:
+          LT_KEYSTORE_PASSWORD: ${{ secrets.LT_KEYSTORE_PASSWORD }}
         run: |
           chmod +x ./gradlew
           ./gradlew testDebugUnitTest assembleDebug assembleRelease

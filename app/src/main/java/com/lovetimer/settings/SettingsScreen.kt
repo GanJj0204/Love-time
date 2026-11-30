@@ -31,7 +31,7 @@ import androidx.compose.material3.Button
 import androidx.compose.runtime.mutableStateOf
 
 @Composable
-fun SettingsScreen(onOpenTest: () -> Unit, onOpenLockWallpaper: () -> Unit) {
+fun SettingsScreen(onOpenTest: () -> Unit, onOpenLockWallpaper: () -> Unit, onOpenLockOverlay: () -> Unit) {
     val context = LocalContext.current
     var reload by remember { mutableIntStateOf(0) }
     LifecycleResumeEffect(Unit) { reload++; onPauseOrDispose { } }
@@ -75,9 +75,10 @@ fun SettingsScreen(onOpenTest: () -> Unit, onOpenLockWallpaper: () -> Unit) {
         )
 
         SectionTitle("잠금화면")
-        Button(onClick = onOpenTest, modifier = Modifier.fillMaxWidth()) { Text("잠금화면 호환성 테스트") }
+        Button(onClick = onOpenLockOverlay, modifier = Modifier.fillMaxWidth()) { Text("잠금화면 위젯 모드") }
+        Text("모든 기기에서 잠금화면에 LOVE TIMER(초 단위 포함)를 표시합니다.", fontSize = 12.sp)
         OutlinedButton(onClick = onOpenLockWallpaper, modifier = Modifier.fillMaxWidth()) { Text("잠금화면 배경 모드") }
-        Text("잠금화면 위젯을 지원하지 않는 기기에서는 배경 모드로 잠금화면에 표시할 수 있습니다.", fontSize = 12.sp)
+        OutlinedButton(onClick = onOpenTest, modifier = Modifier.fillMaxWidth()) { Text("잠금화면 호환성 테스트") }
 
         SectionTitle("정보")
         val version = remember {

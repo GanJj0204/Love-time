@@ -112,6 +112,9 @@ class SystemEventReceiver : BroadcastReceiver() {
         if (action != WidgetUpdater.ACTION_REFRESH) {
             WidgetEventLog.add(context, "system: ${action.substringAfterLast('.')}")
         }
+        if (action == Intent.ACTION_BOOT_COMPLETED || action == Intent.ACTION_MY_PACKAGE_REPLACED) {
+            com.lovetimer.lockscreen.LockOverlay.sync(context) // 재부팅·업데이트 후 잠금화면 위젯 모드 재시작
+        }
         val pending = goAsync()
         val app = context.applicationContext
         Thread {

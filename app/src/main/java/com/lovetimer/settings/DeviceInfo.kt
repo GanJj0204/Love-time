@@ -43,9 +43,11 @@ object DeviceInfo {
 
     private val maker: String get() = Build.MANUFACTURER.lowercase()
 
+    val isXiaomiFamily: Boolean get() = maker in setOf("xiaomi", "redmi", "poco")
+
     fun isTablet(context: Context): Boolean = context.resources.configuration.smallestScreenWidthDp >= 600
 
-    enum class LockRoute { LOCKSTAR, ANDROID_HUB, WALLPAPER }
+    enum class LockRoute { LOCKSTAR, ANDROID_HUB, OVERLAY }
 
     /** 이 기기에서 LOVE TIMER를 잠금화면에 띄우는 가장 좋은 방법 */
     fun bestLockRoute(context: Context): LockRoute = when {
@@ -53,7 +55,7 @@ object DeviceInfo {
         // 순정 Android 16 QPR2+ (픽셀 등) 및 Android 15+ 태블릿은 잠금화면 '허브'에 서드파티 위젯 추가 가능
         Build.VERSION.SDK_INT >= 37 || (Build.VERSION.SDK_INT >= 36 && maker == "google") -> LockRoute.ANDROID_HUB
         isTablet(context) && Build.VERSION.SDK_INT >= 35 && maker == "google" -> LockRoute.ANDROID_HUB
-        else -> LockRoute.WALLPAPER
+        else -> LockRoute.OVERLAY
     }
 
     /** 제조사·버전에 맞춘 잠금화면 안내 */
@@ -62,17 +64,18 @@ object DeviceInfo {
             "삼성: Galaxy Store에서 Good Lock 설치 → LockStar 설치",
             "Good Lock → LockStar → 잠금화면 편집 → 위젯 → 'LOVE TIMER' 추가",
             "목록에 없거나 비어 보이면: 설정 → 호환 모드를 켜고 다시 시도",
-            "그래도 안 되면 '잠금화면 배경 모드'를 사용",
+            "그래도 안 되면 설정 → '잠금화면 위젯 모드'를 사용 (모든 기기 지원)",
         )
         LockRoute.ANDROID_HUB -> listOf(
             "설정 → 디스플레이(또는 잠금 화면) → '잠금 화면의 위젯' 켜기",
             "잠금화면에서 오른쪽→왼쪽으로 밀어 위젯 허브 열기 → 길게 눌러 편집 → 'LOVE TIMER' 추가",
             "제조사 버전에 따라 메뉴 이름·위치가 다를 수 있음",
-            "허브가 없으면 '잠금화면 배경 모드'를 사용",
+            "허브가 없으면 설정 → '잠금화면 위젯 모드'를 사용 (모든 기기 지원)",
         )
-        LockRoute.WALLPAPER -> listOf(
-            "이 기기(${Build.MANUFACTURER}, Android ${Build.VERSION.RELEASE})는 잠금화면에 서드파티 위젯을 둘 수 없는 것으로 보입니다",
-            "설정 → '잠금화면 배경 모드'로 사진+디자인을 잠금화면 배경에 표시할 수 있습니다 (초 단위 제외)",
+        LockRoute.OVERLAY -> listOf(
+            "이 기기(${Build.MANUFACTURER}, Android ${Build.VERSION.RELEASE})는 시스템이 잠금화면 위젯을 허용하지 않습니다",
+            "설정 → '잠금화면 위젯 모드'를 켜면 화면을 켤 때 잠금화면에 LOVE TIMER가 표시됩니다 (초 단위 포함)",
+            "배경으로만 두고 싶으면 '잠금화면 배경 모드'도 있습니다 (초 단위 제외)",
             "홈 화면 위젯은 모든 기기에서 사용 가능합니다",
         )
     }
@@ -100,7 +103,7 @@ object DeviceInfo {
         "잠금화면 방식" to when (bestLockRoute(context)) {
             LockRoute.LOCKSTAR -> "Good Lock LockStar"
             LockRoute.ANDROID_HUB -> "Android 잠금화면 위젯 허브"
-            LockRoute.WALLPAPER -> "잠금화면 배경 모드"
+            LockRoute.OVERLAY -> "잠금화면 위젯 모드"
         },
         "빌드" to Build.DISPLAY,
     ) + (if (isSamsung) listOf(
@@ -109,5 +112,7 @@ object DeviceInfo {
     ) else emptyList()) + listOf(
         "정확한 알람" to if (canExactAlarm(context)) "허용" else "거부 → 자정 갱신이 수 분 늦을 수 있음",
         "배터리 최적화" to if (ignoringBatteryOpt(context)) "제외됨" else "적용 중",
+        "잠금화면 위젯 모드" to (if (com.lovetimer.lockscreen.LockOverlay.load(context).enabled) "켜짐" else "꺼짐") +
+            " · 표시 권한 " + (if (com.lovetimer.lockscreen.LockOverlay.canDrawOverlays(context)) "있음" else "없음"),
     )
 }
