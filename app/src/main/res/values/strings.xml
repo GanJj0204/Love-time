@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">LOVE TIMER</string>
+    <string name="widget_full_label">LOVE TIMER</string>
+    <string name="widget_compact_label">LOVE TIMER 미니</string>
+    <string name="widget_full_desc">기념일 경과 일수와 초 단위 타이머</string>
+    <string name="widget_compact_desc">잠금화면용 작은 기념일 카운터</string>
+    <string name="widget_placeholder_title">LOVE TIMER</string>
+    <string name="widget_placeholder_number">D+100</string>
+</resources>

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  widgetCategory="home_screen|keyguard"
+   - home_screen: 기본 홈 화면(One UI Home) 위젯 목록에 노출
+   - keyguard: Android 5.0에서 폐기됐다가 Android 16+ 일부 기기에서 잠금화면 위젯용으로 다시 쓰인다.
+     삼성 LockStar가 이 값을 요구하는지는 공개 문서가 없으므로 두 값을 모두 선언해 둔다.
+  widgetFeatures="configuration_optional": 호스트(LockStar 등)가 설정 화면을 띄우지 않아도 대표 기념일로 바로 표시된다.
+-->
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:configure="com.lovetimer.widget.WidgetConfigActivity"
+    android:description="@string/widget_full_desc"
+    android:initialKeyguardLayout="@layout/widget_full"
+    android:initialLayout="@layout/widget_full"
+    android:minWidth="180dp"
+    android:minHeight="100dp"
+    android:minResizeWidth="110dp"
+    android:minResizeHeight="40dp"
+    android:previewLayout="@layout/widget_full"
+    android:resizeMode="horizontal|vertical"
+    android:targetCellWidth="4"
+    android:targetCellHeight="2"
+    android:updatePeriodMillis="3600000"
+    android:widgetCategory="home_screen|keyguard"
+    android:widgetFeatures="reconfigurable|configuration_optional" />
