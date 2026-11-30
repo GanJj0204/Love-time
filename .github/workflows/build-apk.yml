@@ -20,17 +20,22 @@ jobs:
       - name: Release signing key (GitHub Secrets)
         env:
           KS_B64: ${{ secrets.LT_KEYSTORE_B64 }}
+          KS_PW: ${{ secrets.LT_KEYSTORE_PASSWORD }}
         run: |
-          if [ -n "$KS_B64" ]; then
-            echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/release.jks"
+          # 붙여넣을 때 함께 들어간 이름 줄·공백·줄바꿈을 정리한다
+          B64=$(printf '%s' "$KS_B64" | sed 's/LT_KEYSTORE_B64//g' | tr -d ' \r\n\t')
+          PW=$(printf '%s\n' "$KS_PW" | sed 's/LT_KEYSTORE_PASSWORD//g' | tr -d ' \r\t' | grep -v '^$' | tail -n1)
+          if [ -n "$B64" ] && [ -n "$PW" ] && printf '%s' "$B64" | base64 -d > "$RUNNER_TEMP/release.jks" 2>/dev/null \
+             && keytool -list -keystore "$RUNNER_TEMP/release.jks" -storepass "$PW" >/dev/null 2>&1; then
+            echo "::add-mask::$PW"
             echo "LT_KEYSTORE_FILE=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
-            echo "고정 서명 키 사용"
+            echo "LT_KEYSTORE_PASSWORD=$PW" >> "$GITHUB_ENV"
+            echo "고정 서명 키 사용 ✅"
           else
-            echo "::warning::LT_KEYSTORE_B64 시크릿이 없어 임시 키로 서명합니다 (업데이트 설치 불가)"
+            rm -f "$RUNNER_TEMP/release.jks"
+            echo "::warning::고정 서명 키를 읽지 못해 임시 키로 서명합니다. LT_KEYSTORE_B64 / LT_KEYSTORE_PASSWORD 시크릿 값을 확인하세요."
           fi
       - name: Unit tests + APK
-        env:
-          LT_KEYSTORE_PASSWORD: ${{ secrets.LT_KEYSTORE_PASSWORD }}
         run: |
           chmod +x ./gradlew
           ./gradlew testDebugUnitTest assembleDebug assembleRelease
