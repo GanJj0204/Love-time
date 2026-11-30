@@ -33,6 +33,9 @@ jobs:
             echo "고정 서명 키 사용 ✅"
           else
             rm -f "$RUNNER_TEMP/release.jks"
+            echo "진단: B64 길이=${#B64} (정상 약 5736), PW 길이=${#PW} (정상 24)"
+            printf '%s' "$B64" | base64 -d > /tmp/k.jks 2>/dev/null && echo "진단: B64 해독 성공 ($(stat -c%s /tmp/k.jks) bytes, 정상 4302)" || echo "진단: B64 해독 실패"
+            [ -s /tmp/k.jks ] && { keytool -list -keystore /tmp/k.jks -storepass "$PW" >/dev/null 2>&1 && echo "진단: 비밀번호 일치" || echo "진단: 비밀번호 불일치"; }
             echo "::warning::고정 서명 키를 읽지 못해 임시 키로 서명합니다. LT_KEYSTORE_B64 / LT_KEYSTORE_PASSWORD 시크릿 값을 확인하세요."
           fi
       - name: Unit tests + APK
