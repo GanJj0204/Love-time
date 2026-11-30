@@ -8,6 +8,7 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.lovetimer.anniversary.AnniversaryManager
@@ -49,7 +50,7 @@ class AppSmokeTest {
 
         tab("설정")
         rule.onNodeWithText("호환 모드 (텍스트로 그리기)").assertIsDisplayed()
-        rule.onNodeWithText("LockStar 호환성 테스트").performClick()
+        rule.onNodeWithText("LockStar 호환성 테스트").performScrollTo().performClick()
         rule.waitForIdle()
         rule.onNodeWithText("1. 기기 환경").assertIsDisplayed()
 
@@ -57,8 +58,8 @@ class AppSmokeTest {
         rule.onNodeWithText("디자인 갤러리").assertIsDisplayed()
         rule.onNodeWithText("Frosted Glass").performClick()
         rule.waitForIdle()
-        rule.onNodeWithText("위젯에 적용").assertIsDisplayed()
-        rule.onNodeWithText("복제해서 편집").performClick()
+        rule.onNodeWithText("위젯에 적용").performScrollTo().assertIsDisplayed()
+        rule.onNodeWithText("복제해서 편집").performScrollTo().performClick()
         rule.waitForIdle()
 
         // 편집기: 탭 5개를 모두 열어 본다
@@ -69,6 +70,6 @@ class AppSmokeTest {
         }
         rule.onNodeWithText("저장").performClick()
         rule.waitForIdle()
-        rule.onNodeWithText("위젯에 적용").assertIsDisplayed() // 저장 후 상세 화면으로 이동
+        rule.onNodeWithText("위젯에 적용").performScrollTo().assertIsDisplayed() // 저장 후 상세 화면으로 이동
     }
 }
